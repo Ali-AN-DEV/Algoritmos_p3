@@ -1,0 +1,6 @@
+Integrantes: David Martínez Traba & Hugo Núñez Cristea & Ali Abu-afash Nayef
+
+Todo el experimento ha sido realizado en un ordenador de las siguientes características:
+- Memoria RAM: 16GiB
+- Procesador: 12th Gen Intel(R) Core(TM) i5-12450H
+- Versión del sistema operativo: 7.2.6.1 Cachy OS
