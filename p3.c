@@ -363,10 +363,96 @@ void ej2(void) {
     test();
 }
 
-/* Semilla de los numeros aleatorios */
+/* Ej3 y Ej4: medicion de tiempos y complejidad empirica */
 
 void inicializar_semilla(void) {
     srand((unsigned int) time(NULL));
+}
+
+double microsegundos(void) {
+    struct timeval t;
+
+    if (gettimeofday(&t, NULL) < 0)
+        return 0.0;
+    return t.tv_sec * 1000000.0 + t.tv_usec;
+}
+
+/* Genera un grafo aleatorio y devuelve sus listas (sin la matriz) */
+listas crearGrafo(int n, int denso, int *numAristas) {
+    matriz m;
+    listas l;
+
+    m = crearMatriz(n);
+    if (m == NULL) {
+        fprintf(stderr, "Error reservando memoria.\n");
+        exit(EXIT_FAILURE);
+    }
+    if (denso)
+        *numAristas = iniGrafoDenso(m, n);
+    else
+        *numAristas = iniGrafoDisperso(m, n, 4);     /* m = 4n */
+    l = matrizAListas(m, n);
+    liberarMatriz(m, n);
+    return l;
+}
+
+/* Solo se mide primListas: el grafo ya esta creado y no cambia, por eso
+ * en el bucle de K repeticiones no hay nada que restar */
+double medir_tiempo(listas l, int n, int numAristas, int *k) {
+    arista *arbol;
+    double ta, tb, t;
+    int i;
+
+    arbol = malloc((n - 1) * sizeof(arista));
+    primListas(l, n, numAristas, arbol);            /* Calentamiento */
+    ta = microsegundos();
+    primListas(l, n, numAristas, arbol);
+    tb = microsegundos();
+    t = tb - ta;
+    *k = 0;
+    if (t < UMBRAL) {
+        *k = 1;
+        ta = microsegundos();
+        for (i = 0; i < K; i++)
+            primListas(l, n, numAristas, arbol);
+        tb = microsegundos();
+        t = (tb - ta) / K;
+    }
+    free(arbol);
+    return t;
+}
+
+void tablaPrim(int denso, int nIni, int nFin) {
+    listas l;
+    int n, k, numAristas;
+    double t, ln;
+
+    if (denso)
+        printf("\nGrafos densos (m = n(n-1)/2)\n%10s %13s %14s %14s %16s\n",
+               "n", "t(n)", "t/n^1.8", "t/n^2", "t/(n^2*ln(n))");
+    else
+        printf("\nGrafos dispersos (m = 4n)\n%10s %13s %14s %14s %14s\n",
+               "n", "t(n)", "t/n", "t/(n*ln(n))", "t/n^1.2");
+    for (n = nIni; n <= nFin; n *= 2) {
+        l = crearGrafo(n, denso, &numAristas);
+        t = medir_tiempo(l, n, numAristas, &k);
+        ln = log((double) n);
+        if (denso)
+            printf("%c %8d %12.3f %14.8f %14.8f %16.8f\n", k ? '*' : ' ',
+                   n, t, t / pow(n, 1.8), t / pow(n, 2.0),
+                   t / (pow(n, 2.0) * ln));
+        else
+            printf("%c %8d %12.3f %14.8f %14.8f %14.8f\n", k ? '*' : ' ',
+                   n, t, t / n, t / (n * ln), t / pow(n, 1.2));
+        liberarListas(l, n);
+    }
+    printf("(*) tiempo promedio de K = %d ejecuciones\n", K);
+}
+
+void ej3(void) {
+    printf("\n=== Ej3 y Ej4: tiempos (microsegundos) y cotas ===\n");
+    tablaPrim(1, 250, 8000);
+    tablaPrim(0, 500, 32000);
 }
 
 /* Programa principal: cada ejercicio se ejecuta desde su propia funcion */
@@ -374,5 +460,6 @@ void inicializar_semilla(void) {
 int main(void) {
     inicializar_semilla();
     ej2();
+    ej3();
     return EXIT_SUCCESS;
 }
