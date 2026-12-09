@@ -1,0 +1,70 @@
+- Contexto:
+
+La práctica 3 consiste en implementar en C y analizar el rendimiento del algoritmo de Prim para obtener el árbol expandido mínimo de un grafo no dirigido, conexo y con pesos positivos, utilizando listas de adyacencia y un montículo de mínimos. Se pide validar el funcionamiento del montículo y del algoritmo con dos grafos de ejemplo, medir sus tiempos de ejecución en grafos densos (m = n(n-1)/2) y dispersos (m = 4n) generados aleatoriamente, y comprobar su complejidad empírica frente a la teórica O(m log n) y la versión clásica con matriz de adyacencia de coste Theta(n^2).
+
+Integrantes: David Martínez Traba & Hugo Núñez Cristea & Ali Abu-afash Nayef
+
+- Introducción:
+
+En este informe se presenta el análisis experimental de nuestra implementación del algoritmo de Prim con listas de adyacencia y montículo de mínimos. A partir de los tiempos obtenidos y del estudio de sus cocientes de ajuste, contrastaremos la teoría con el comportamiento real del algoritmo según la densidad del grafo.
+
+Todo el experimento ha sido realizado en un ordenador de las siguientes características:
+- Memoria RAM: 16GiB
+- Procesador: 12th Gen Intel(R) Core(TM) i5-12450H
+- Versión del sistema operativo: 7.2.6.1 Cachy OS
+
+Se utilizarán microsegundos como medida de tiempo durante la totalidad del desarrollo de este informe. Para obtener mediciones fiables se cronometra únicamente la función primListas (sin incluir la creación de la matriz ni las listas), realizando una ejecución previa de calentamiento y promediando K = 1000 repeticiones cuando el tiempo es inferior al umbral de 500 microsegundos (*). Para elegir los tamaños n se ha tenido en cuenta la memoria disponible: hasta n = 8000 en grafos densos (donde las listas y el montículo superan 1.5 GB) y hasta n = 32000 en dispersos (donde la matriz temporal de generación ocupa unos 4.1 GB, y n = 64000 desbordaría los 16 GB de RAM).
+
+- Validación del funcionamiento (Ejercicio 2):
+
+Se ha comprobado que el montículo extrae en orden ascendente tanto una secuencia fija de 10 pesos como 1000 pesos aleatorios, y que primListas obtiene los árboles expandidos mínimos esperados en los dos ejemplos del enunciado (peso total 17 en el Ejemplo 1 y peso total 10 en el Ejemplo 2).
+
+- Tablas de Algoritmo de Prim con Listas y Montículo:
+
+Tabla 1: Grafos densos (m = n(n-1)/2) - cotas t/n^1.8 (sub), t/n^2 (aj), t/(n^2*ln(n)) (sobre)
+
+         n          t(n)        t/n^1.8          t/n^2    t/(n^2*ln(n))
+       250     1267.000     0.06116241     0.02027200       0.00367149
+       500     4598.000     0.06374160     0.01839200       0.00295948
+      1000    15699.000     0.06249884     0.01569900       0.00227266
+      2000    61910.000     0.07077939     0.01547750       0.00203627
+      4000   241108.000     0.07915961     0.01506925       0.00181687
+      8000   958502.000     0.09037141     0.01497659       0.00166644
+                                         C = 0.0153
+
+Tabla 2: Grafos dispersos (m = 4n) - cotas t/n (sub), t/(n*ln(n)) (aj), t/n^1.2 (sobre)
+
+         n          t(n)            t/n    t/(n*ln(n))        t/n^1.2
+*      500      190.337     0.38067400     0.06125471     0.10983967
+      1000      550.000     0.55000000     0.07962066     0.13815375
+      2000     1178.000     0.58900000     0.07749080     0.12879805
+      4000     2620.000     0.65500000     0.07897228     0.12468933
+      8000     5564.000     0.69550000     0.07738787     0.11526014
+     16000    12239.000     0.76493750     0.07901966     0.11035753
+     32000    25910.000     0.80968750     0.07805352     0.10169215
+                                         C = 0.0784
+
+(*) tiempo promedio de K = 1000 ejecuciones
+
+- Respuestas al Ejercicio 4 (Análisis de complejidad):
+
+1. Cotas empíricas obtenidas:
+En grafos densos (Tabla 1), la cota subestimada t/n^1.8 crece y la sobreestimada t/(n^2*ln(n)) decrece, mientras que t/n^2 se estabiliza alrededor de C = 0.0153, mostrando un crecimiento cuadrático Theta(n^2). En grafos dispersos (Tabla 2), t/n crece y t/n^1.2 decrece, mientras que t/(n*ln(n)) se mantiene estable en torno a C = 0.0784 (el valor algo menor en n = 500 se debe al aprovechamiento de la memoria caché en tamaños pequeños), confirmando una complejidad Theta(n log n).
+
+2. Coincidencia con la teoría O(m log n):
+En grafos dispersos (m = 4n) el resultado empírico Theta(n log n) coincide exactamente con la teoría. En grafos densos (m = n(n-1)/2) la teoría da una cota superior O(n^2 log n), pero en la práctica observamos Theta(n^2) sin que llegue a apreciarse el factor logarítmico.
+
+3. Causas de la diferencia en grafos densos:
+Por un lado, al trabajar con pesos aleatorios en un montículo de mínimos, las inserciones (flotar) apenas suben una media constante de niveles O(1) en lugar del peor caso O(log n). Por otro lado, el algoritmo debe recorrer todas las listas de adyacencia (2m = Theta(n^2) iteraciones) para comprobar qué vecinos están ya en B, descartando cerca de la mitad de las aristas sin insertarlas, por lo que este recorrido cuadrático domina el tiempo total.
+
+4. ¿Con qué tipo de grafo compensa frente a la matriz de adyacencia Theta(n^2)?
+Compensa claramente en grafos dispersos, donde baja de Theta(n^2) a Theta(n log n) y reduce el consumo de memoria de O(n^2) a O(n + m). En cambio, en grafos densos no compensa: aunque empíricamente también sea Theta(n^2), la gestión de punteros de las listas y el montículo añaden mayor constante de tiempo y consumo de memoria que una simple matriz.
+
+- Conclusión Grafos Densos:
+t(n) = Theta(n^2) (dentro de la cota teórica O(n^2 log n))
+
+- Conclusión Grafos Dispersos:
+t(n) = Theta(n log n)
+
+- Conclusión final:
+Los resultados experimentales confirman el comportamiento esperado para esta mejora del algoritmo de Prim. Mientras que en grafos densos el recorrido de todas las listas de adyacencia hace que el tiempo crezca como Theta(n^2), en grafos dispersos se aprovecha todo el potencial del montículo de mínimos alcanzando un coste Theta(n log n). Véase como ejemplo comparativo el tamaño n = 8000, donde el algoritmo tarda 5564.000 microsegundos en el grafo disperso frente a los 958502.000 microsegundos del grafo denso (más de 170 veces más rápido).
