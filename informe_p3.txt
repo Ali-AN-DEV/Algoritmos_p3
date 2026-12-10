@@ -31,6 +31,7 @@ Tabla 1: Grafos densos (m = n(n-1)/2) - cotas t/n^1.8 (sub), t/n^2 (aj), t/(n^2*
       4000   241108.000     0.07915961     0.01506925       0.00181687
       8000   958502.000     0.09037141     0.01497659       0.00166644
                                          C = 0.0153
+* mediciones anómalas: en n = 250 y 500 el cociente t/n^2 es mayor (0.0203 y 0.0184) por ser tiempos pequeños con más ruido, por eso C se calcula desde n = 1000.
 
 Tabla 2: Grafos dispersos (m = 4n) - cotas t/n (sub), t/(n*ln(n)) (aj), t/n^1.2 (sobre)
 
@@ -43,6 +44,7 @@ Tabla 2: Grafos dispersos (m = 4n) - cotas t/n (sub), t/(n*ln(n)) (aj), t/n^1.2 
      16000    12239.000     0.76493750     0.07901966     0.11035753
      32000    25910.000     0.80968750     0.07805352     0.10169215
                                          C = 0.0784
+* mediciones anómalas en n = 500
 
 (*) tiempo promedio de K = 1000 ejecuciones
 
@@ -55,7 +57,7 @@ En grafos densos (Tabla 1), la cota subestimada t/n^1.8 crece y la sobreestimada
 En grafos dispersos (m = 4n) el resultado empírico Theta(n log n) coincide exactamente con la teoría. En grafos densos (m = n(n-1)/2) la teoría da una cota superior O(n^2 log n), pero en la práctica observamos Theta(n^2) sin que llegue a apreciarse el factor logarítmico.
 
 3. Causas de la diferencia en grafos densos:
-Por un lado, al trabajar con pesos aleatorios en un montículo de mínimos, las inserciones (flotar) apenas suben una media constante de niveles O(1) en lugar del peor caso O(log n). Por otro lado, el algoritmo debe recorrer todas las listas de adyacencia (2m = Theta(n^2) iteraciones) para comprobar qué vecinos están ya en B, descartando cerca de la mitad de las aristas sin insertarlas, por lo que este recorrido cuadrático domina el tiempo total.
+Por un lado, al trabajar con pesos aleatorios en un montículo de mínimos, las inserciones (flotar) apenas suben una media constante de niveles O(1) en lugar del peor caso O(log n). Por otro lado, el algoritmo debe recorrer todas las listas de adyacencia (2m = Theta(n^2) iteraciones) para comprobar qué vecinos están ya en B, descartando cerca de la mitad de las aristas sin insertarlas, por lo que este recorrido cuadrático domina el tiempo total. 
 
 4. ¿Con qué tipo de grafo compensa frente a la matriz de adyacencia Theta(n^2)?
 Compensa claramente en grafos dispersos, donde baja de Theta(n^2) a Theta(n log n) y reduce el consumo de memoria de O(n^2) a O(n + m). En cambio, en grafos densos no compensa: aunque empíricamente también sea Theta(n^2), la gestión de punteros de las listas y el montículo añaden mayor constante de tiempo y consumo de memoria que una simple matriz.
@@ -67,4 +69,4 @@ t(n) = Theta(n^2) (dentro de la cota teórica O(n^2 log n))
 t(n) = Theta(n log n)
 
 - Conclusión final:
-Los resultados experimentales confirman el comportamiento esperado para esta mejora del algoritmo de Prim. Mientras que en grafos densos el recorrido de todas las listas de adyacencia hace que el tiempo crezca como Theta(n^2), en grafos dispersos se aprovecha todo el potencial del montículo de mínimos alcanzando un coste Theta(n log n). Véase como ejemplo comparativo el tamaño n = 8000, donde el algoritmo tarda 5564.000 microsegundos en el grafo disperso frente a los 958502.000 microsegundos del grafo denso (más de 170 veces más rápido).
+Los resultados experimentales confirman el comportamiento esperado para esta versión del algoritmo de Prim. Mientras que en grafos densos el recorrido de todas las listas de adyacencia hace que el tiempo crezca como Theta(n^2), en grafos dispersos se aprovecha todo el potencial del montículo de mínimos alcanzando un coste Theta(n log n). Véase, como ejemplo comparativo, el tamaño n = 8000, donde el algoritmo tarda 5564.000 microsegundos en el grafo disperso frente a los 958502.000 microsegundos del grafo denso (más de 170 veces más rápido).
